@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ipaload"
+version = "0.1.11"
+description = "Sideload .ipa files onto an iPhone from Linux with a free Apple ID"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "requests>=2.31",
+    "certifi",
+    "cryptography>=41",
+    "websockets>=13",
+    "pymobiledevice3>=4",
+    "Anisette>=1.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "srp>=1.0.20"]
+
+[project.scripts]
+ipaload = "ipaload.cli:main"
+
+[tool.setuptools]
+packages = ["ipaload"]
+
+[tool.setuptools.package-data]
+ipaload = ["apple_root.pem"]

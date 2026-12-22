@@ -1,0 +1,2 @@
+[console_scripts]
+ipaload = ipaload.cli:main

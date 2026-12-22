@@ -1,0 +1,10 @@
+requests>=2.31
+certifi
+cryptography>=41
+websockets>=13
+pymobiledevice3>=4
+Anisette>=1.2
+
+[test]
+pytest
+srp>=1.0.20
