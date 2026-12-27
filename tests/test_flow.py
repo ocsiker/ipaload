@@ -95,7 +95,7 @@ def test_install_flow(tmp_path, monkeypatch):
 
     monkeypatch.setattr(ipaload.signer, "sign_ipa", fake_sign)
     monkeypatch.setattr(ipaload.device, "pick_device",
-                        lambda udid: {"UniqueDeviceID": "00008110-AAA", "DeviceName": "iPhone của tôi",
+                        lambda udid, **kw: {"UniqueDeviceID": "00008110-AAA", "DeviceName": "iPhone của tôi",
                                       "ProductVersion": "18.2"})
     installed = []
     monkeypatch.setattr(ipaload.device, "install", lambda path, udid: installed.append((open(path, "rb").read(), udid)))

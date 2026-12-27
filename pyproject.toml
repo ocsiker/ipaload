@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ipaload"
-version = "0.1.11"
+version = "0.6.1"
 description = "Sideload .ipa files onto an iPhone from Linux with a free Apple ID"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,7 +14,7 @@ dependencies = [
     "certifi",
     "cryptography>=41",
     "websockets>=13",
-    "pymobiledevice3>=4",
+    "pymobiledevice3>=11.70",
     "Anisette>=1.2",
 ]
 

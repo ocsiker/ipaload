@@ -14,6 +14,7 @@ from .gsa import GrandSlam
 
 BASE = "https://developerservices2.apple.com/services/QH65B2/"
 CLIENT_ID = "XABBG36SBA"
+APP_GROUPS_FEATURE = "APG3427HIY"
 
 
 class DevError(RuntimeError):
@@ -112,6 +113,18 @@ class DevServices:
 
     def delete_app_id(self, team_id: str, app_id_id: str) -> None:
         self.request("deleteAppId", {"teamId": team_id, "appIdId": app_id_id})
+
+    def ensure_app_group(self, team_id: str, app_id: dict, identifier: str, name: str) -> None:
+        """Create App Group `identifier` if needed and enable it on `app_id`."""
+        groups = self.request("listApplicationGroups", {"teamId": team_id}).get("applicationGroupList", [])
+        group = next((g for g in groups if g.get("identifier") == identifier), None)
+        if group is None:
+            group = self.request("addApplicationGroup", {
+                "teamId": team_id, "name": name, "identifier": identifier})["applicationGroup"]
+        if not (app_id.get("features") or {}).get(APP_GROUPS_FEATURE):
+            self.request("updateAppId", {"teamId": team_id, "appIdId": app_id["appIdId"], APP_GROUPS_FEATURE: True})
+        self.request("assignApplicationGroupToAppId", {
+            "teamId": team_id, "appIdId": app_id["appIdId"], "applicationGroups": group["applicationGroup"]})
 
     def download_profile(self, team_id: str, app_id_id: str) -> bytes:
         data = self.request("downloadTeamProvisioningProfile", {"teamId": team_id, "appIdId": app_id_id})

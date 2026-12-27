@@ -30,11 +30,21 @@ PUBLIC_ANISETTE = [
 ]
 
 
+class LoginNeeded(RuntimeError):
+    """Apple wants the password or a 2FA code again and nobody is there to type it."""
+
+
+class NoAnisette(RuntimeError):
+    pass
+
+
 def _ask_code(prompt: str) -> str:
     return input(prompt)
 
 
 class Session:
+    interactive = True  # False: raise LoginNeeded instead of asking for a password / code
+
     def __init__(self, email: str, anisette_url: str | None = None, log: Callable[[str], None] = print):
         self.email = email.strip()
         self.log = log
@@ -81,7 +91,7 @@ class Session:
                 return
             except Exception as e:  # noqa: BLE001 - any failure: try the next server
                 self.log(f"  ✗ không dùng được ({type(e).__name__}: {str(e)[:120]})")
-        raise RuntimeError(
+        raise NoAnisette(
             "Không máy chủ anisette nào dùng được. Nếu tất cả đều bị Apple từ chối hoặc treo, "
             "có thể Apple đang tạm chặn IP của bạn do thử nhiều lần: chờ 30-60 phút rồi thử lại.")
 
@@ -106,6 +116,8 @@ class Session:
 
     # -- login ----------------------------------------------------------------
     def login(self, password: str | None = None) -> AppleAccount:
+        if not self.interactive:
+            raise LoginNeeded(f"Apple đòi đăng nhập lại {self.email}")
         if password is None:
             password = os.environ.get("IPALOAD_APPLE_PASSWORD") or getpass.getpass(
                 f"Mật khẩu Apple ID ({self.email}): ")
@@ -145,7 +157,10 @@ class Session:
             try:
                 tok = AppleAccount(self.gs, self.anisette, self.email, spd).app_token()
                 self._save({"spd": spd, "xcode": tok})
-            except (AuthError, requests.RequestException, KeyError):
+            except (AuthError, requests.RequestException, KeyError) as e:
+                if not self.interactive and isinstance(e, requests.RequestException):
+                    raise  # the network is down, the login itself may still be fine
+                self.log(f"• Phiên đăng nhập cũ không dùng được nữa ({e}).")
                 spd = None
         if not spd or not tok:
             acct = self.login()

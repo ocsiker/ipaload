@@ -1,3 +1,3 @@
 """ipaload: sideload .ipa files onto iPhone from Linux."""
 
-__version__ = "0.1.11"
+__version__ = "0.6.1"

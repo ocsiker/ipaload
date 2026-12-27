@@ -28,10 +28,13 @@ def sign_ipa(
     profile: str,
     bundle_id: str,
     strip_extensions: bool = True,
+    entitlements: str | None = None,
 ) -> None:
     cmd = [find_zsign(), "-k", key_pem, "-c", cert_pem, "-m", profile, "-b", bundle_id, "-z", "6", "-o", ipa_out]
     if strip_extensions:
         cmd += ["-E", "-W"]  # free accounts: one profile, so drop app extensions and Watch app
+    if entitlements:
+        cmd += ["-e", entitlements]
     cmd.append(ipa_in)
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0 or not os.path.exists(ipa_out):
